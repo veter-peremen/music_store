@@ -17,14 +17,11 @@ const toNumber = (value) => {
  * Числовое поле, различающее «не передано» и «передан мусор».
  */
 const numeric = (field, refine = (schema) => schema) => {
-  const baseSchema = z.any({
-    required_error: `Поле «${field}» обязательно`,
-    invalid_type_error: `Поле «${field}» должно быть числом`,
-  }).transform((val, ctx) => {
+  const baseSchema = z.any().transform((val, ctx) => {
     // undefined = поле не передано
     if (val === undefined) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `Поле «${field}» обязательно`,
       });
       return z.NEVER;
@@ -33,7 +30,7 @@ const numeric = (field, refine = (schema) => schema) => {
     // null = передан неправильный тип
     if (val === null) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `Поле «${field}» должно быть числом`,
       });
       return z.NEVER;
@@ -45,7 +42,7 @@ const numeric = (field, refine = (schema) => schema) => {
     // Если не число после приведения
     if (typeof processed !== 'number' || Number.isNaN(processed)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `Поле «${field}» должно быть числом`,
       });
       return z.NEVER;
@@ -70,14 +67,11 @@ const positiveInt = (field) =>
   );
 
 const text = (field, max) =>
-  z.any({
-    required_error: `Поле «${field}» обязательно`,
-    invalid_type_error: `Поле «${field}» должно быть строкой`,
-  }).transform((val, ctx) => {
+  z.any().transform((val, ctx) => {
     // undefined = поле не передано
     if (val === undefined) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `Поле «${field}» обязательно`,
       });
       return z.NEVER;
@@ -86,7 +80,7 @@ const text = (field, max) =>
     // null = передан неправильный тип
     if (val === null) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `Поле «${field}» должно быть строкой`,
       });
       return z.NEVER;
@@ -94,7 +88,7 @@ const text = (field, max) =>
     
     if (typeof val !== 'string') {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `Поле «${field}» должно быть строкой`,
       });
       return z.NEVER;
@@ -103,7 +97,7 @@ const text = (field, max) =>
     const trimmed = val.trim();
     if (trimmed.length === 0) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `Поле «${field}» не может быть пустым`,
       });
       return z.NEVER;
@@ -111,7 +105,7 @@ const text = (field, max) =>
     
     if (trimmed.length > max) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `Поле «${field}» длиннее ${max} символов`,
       });
       return z.NEVER;
@@ -175,27 +169,25 @@ const saleCreate = z.object({
 });
 const receiptCreate = z.object({ quantity: positiveInt('quantity') });
 
+const requiredString = (field) =>
+  z.string({
+    error: (issue) =>
+      issue.input === undefined ? `Поле «${field}» обязательно` : `Поле «${field}» должно быть строкой`,
+  });
+
 const credentials = z.object({
-  login: z
-    .string({
-      required_error: 'Поле «login» обязательно',
-      invalid_type_error: 'Поле «login» должно быть строкой',
-    })
+  login: requiredString('login')
     .trim()
     .min(3, 'Логин короче трёх символов')
     .max(32, 'Логин длиннее 32 символов')
     .regex(/^[A-Za-z0-9_-]+$/, 'В логине допустимы латинские буквы, цифры, дефис и подчёркивание'),
-  password: z
-    .string({
-      required_error: 'Поле «password» обязательно',
-      invalid_type_error: 'Поле «password» должно быть строкой',
-    })
+  password: requiredString('password')
     .min(8, 'Пароль короче восьми символов')
     .max(200, 'Пароль длиннее 200 символов'),
 });
 
 const roleField = z.enum(ROLES, {
-  errorMap: () => ({ message: `Роль должна быть одной из: ${ROLES.join(', ')}` }),
+  error: `Роль должна быть одной из: ${ROLES.join(', ')}`,
 });
 
 const userCreate = credentials.extend({ role: roleField.default(DEFAULT_ROLE) });
