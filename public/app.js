@@ -159,7 +159,7 @@ async function loadRecords() {
     }
     cell(row, money(record.price), 'num');
     cell(row, record.stock, 'num');
-    
+
     if (!canWrite()) return;
     const actions = actionsCell(row);
     if (record.archived_at) {
@@ -257,10 +257,9 @@ async function loadMusicians() {
         genresCell.textContent = '—';
       });
     const musicianCommentCell = row.insertCell();
-if (musician.comment && musician.comment.trim() !== '') {
-  musicianCommentCell.textContent = musician.comment;
-}
-
+    if (musician.comment && musician.comment.trim() !== '') {
+      musicianCommentCell.textContent = musician.comment;
+    }
 
     if (!canWrite()) return;
     const actions = actionsCell(row);

@@ -17,16 +17,23 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await db('sales').whereRaw('record_id IN (SELECT id FROM records WHERE title LIKE ?)', [`%COV_${stamp}%`]).del();
-  await db('records').whereRaw('title LIKE ?', [`%COV_${stamp}%`]).del();
-  await db('musicians').whereRaw('name LIKE ?', [`%COV_${stamp}%`]).del();
-  await db('genres').whereRaw('name LIKE ?', [`%COV_${stamp}%`]).del();
+  await db('sales')
+    .whereRaw('record_id IN (SELECT id FROM records WHERE title LIKE ?)', [`%COV_${stamp}%`])
+    .del();
+  await db('records')
+    .whereRaw('title LIKE ?', [`%COV_${stamp}%`])
+    .del();
+  await db('musicians')
+    .whereRaw('name LIKE ?', [`%COV_${stamp}%`])
+    .del();
+  await db('genres')
+    .whereRaw('name LIKE ?', [`%COV_${stamp}%`])
+    .del();
   await db('users').where({ login: adminLogin }).del();
   await db.destroy();
 });
 
 describe('4. Покрытие функционала', () => {
-  
   describe('API: Жанры - CRUD операции', () => {
     let genreId;
 
@@ -42,19 +49,15 @@ describe('4. Покрытие функционала', () => {
     });
 
     test('GET /genres - получение списка жанров', async () => {
-      const res = await request(app)
-        .get('/genres')
-        .set('Cookie', adminCookie);
+      const res = await request(app).get('/genres').set('Cookie', adminCookie);
 
       expect(res.status).toBe(200);
       expect(Array.isArray(res.body)).toBe(true);
-      expect(res.body.some(g => g.id === genreId)).toBe(true);
+      expect(res.body.some((g) => g.id === genreId)).toBe(true);
     });
 
     test('GET /genres/:id - получение конкретного жанра', async () => {
-      const res = await request(app)
-        .get(`/genres/${genreId}`)
-        .set('Cookie', adminCookie);
+      const res = await request(app).get(`/genres/${genreId}`).set('Cookie', adminCookie);
 
       expect(res.status).toBe(200);
       expect(res.body.id).toBe(genreId);
@@ -71,9 +74,7 @@ describe('4. Покрытие функционала', () => {
     });
 
     test('DELETE /genres/:id - удаление жанра', async () => {
-      const res = await request(app)
-        .delete(`/genres/${genreId}`)
-        .set('Cookie', adminCookie);
+      const res = await request(app).delete(`/genres/${genreId}`).set('Cookie', adminCookie);
 
       expect([200, 204]).toContain(res.status);
     });
@@ -94,18 +95,14 @@ describe('4. Покрытие функционала', () => {
     });
 
     test('GET /musicians - получение списка', async () => {
-      const res = await request(app)
-        .get('/musicians')
-        .set('Cookie', adminCookie);
+      const res = await request(app).get('/musicians').set('Cookie', adminCookie);
 
       expect(res.status).toBe(200);
       expect(Array.isArray(res.body)).toBe(true);
     });
 
     test('GET /musicians/:id - получение конкретного музыканта', async () => {
-      const res = await request(app)
-        .get(`/musicians/${musicianId}`)
-        .set('Cookie', adminCookie);
+      const res = await request(app).get(`/musicians/${musicianId}`).set('Cookie', adminCookie);
 
       expect(res.status).toBe(200);
       expect(res.body.id).toBe(musicianId);
@@ -125,16 +122,22 @@ describe('4. Покрытие функционала', () => {
     let recordId;
 
     beforeAll(async () => {
-      const [genre] = await db('genres').insert({ name: `Genre_COV_2_${stamp}` }).returning('*');
-      const [musician] = await db('musicians').insert({ name: `Musician_COV_2_${stamp}` }).returning('*');
-      const [record] = await db('records').insert({
-        title: `Record_COV_${stamp}`,
-        musician_id: musician.id,
-        genre_id: genre.id,
-        year: 2020,
-        price: 1500,
-        stock: 10
-      }).returning('*');
+      const [genre] = await db('genres')
+        .insert({ name: `Genre_COV_2_${stamp}` })
+        .returning('*');
+      const [musician] = await db('musicians')
+        .insert({ name: `Musician_COV_2_${stamp}` })
+        .returning('*');
+      const [record] = await db('records')
+        .insert({
+          title: `Record_COV_${stamp}`,
+          musician_id: musician.id,
+          genre_id: genre.id,
+          year: 2020,
+          price: 1500,
+          stock: 10,
+        })
+        .returning('*');
       recordId = record.id;
     });
 
@@ -149,9 +152,7 @@ describe('4. Покрытие функционала', () => {
     });
 
     test('GET /records/:id - получение конкретной пластинки', async () => {
-      const res = await request(app)
-        .get(`/records/${recordId}`)
-        .set('Cookie', adminCookie);
+      const res = await request(app).get(`/records/${recordId}`).set('Cookie', adminCookie);
 
       expect(res.status).toBe(200);
       expect(res.body.id).toBe(recordId);
@@ -169,12 +170,10 @@ describe('4. Покрытие функционала', () => {
     });
 
     test('DELETE /records/:id - архивация (мягкое удаление)', async () => {
-      const res = await request(app)
-        .delete(`/records/${recordId}`)
-        .set('Cookie', adminCookie);
+      const res = await request(app).delete(`/records/${recordId}`).set('Cookie', adminCookie);
 
       expect(res.status).toBe(200);
-      
+
       const archived = await db('records').where({ id: recordId }).first();
       expect(archived.archived_at).not.toBeNull();
     });
@@ -185,7 +184,7 @@ describe('4. Покрытие функционала', () => {
         .set('Cookie', adminCookie);
 
       expect(res.status).toBe(200);
-      
+
       const restored = await db('records').where({ id: recordId }).first();
       expect(restored.archived_at).toBeNull();
     });
@@ -195,42 +194,49 @@ describe('4. Покрытие функционала', () => {
     let recordId;
 
     beforeAll(async () => {
-      const [genre] = await db('genres').insert({ name: `Genre_COV_3_${stamp}` }).returning('*');
-      const [musician] = await db('musicians').insert({ name: `Musician_COV_3_${stamp}` }).returning('*');
-      const [record] = await db('records').insert({
-        title: `Record_COV_Sale_${stamp}`,
-        musician_id: musician.id,
-        genre_id: genre.id,
-        year: 2020,
-        price: 2000,
-        stock: 20
-      }).returning('*');
+      const [genre] = await db('genres')
+        .insert({ name: `Genre_COV_3_${stamp}` })
+        .returning('*');
+      const [musician] = await db('musicians')
+        .insert({ name: `Musician_COV_3_${stamp}` })
+        .returning('*');
+      const [record] = await db('records')
+        .insert({
+          title: `Record_COV_Sale_${stamp}`,
+          musician_id: musician.id,
+          genre_id: genre.id,
+          year: 2020,
+          price: 2000,
+          stock: 20,
+        })
+        .returning('*');
       recordId = record.id;
     });
 
     test('POST /sales - оформление продажи', async () => {
-  const res = await request(app)
-    .post('/sales')
-    .set('Cookie', adminCookie)
-    .send({ record_id: recordId, quantity: 3 });
+      const res = await request(app)
+        .post('/sales')
+        .set('Cookie', adminCookie)
+        .send({ record_id: recordId, quantity: 3 });
 
-  console.log('=== ОТВЕТ /sales ===');
-  console.log('Статус:', res.status);
-  console.log('Тело:', JSON.stringify(res.body, null, 2));
-  console.log('====================');
+      console.log('=== ОТВЕТ /sales ===');
+      console.log('Статус:', res.status);
+      console.log('Тело:', JSON.stringify(res.body, null, 2));
+      console.log('====================');
 
-  expect(res.status).toBe(201);
-  expect(res.body).toBeDefined();
-  
-  const hasSomeData = res.body.sale?.id || res.body.sale?.record_id || res.body.sale_id || Array.isArray(res.body);
-  expect(hasSomeData).toBeTruthy();
-});
+      expect(res.status).toBe(201);
+      expect(res.body).toBeDefined();
 
+      const hasSomeData =
+        res.body.sale?.id ||
+        res.body.sale?.record_id ||
+        res.body.sale_id ||
+        Array.isArray(res.body);
+      expect(hasSomeData).toBeTruthy();
+    });
 
     test('GET /sales - получение истории продаж', async () => {
-      const res = await request(app)
-        .get('/sales')
-        .set('Cookie', adminCookie);
+      const res = await request(app).get('/sales').set('Cookie', adminCookie);
 
       expect(res.status).toBe(200);
       expect(Array.isArray(res.body)).toBe(true);
@@ -245,7 +251,7 @@ describe('4. Покрытие функционала', () => {
       expect(res.status).toBe(200);
       //expect(res.body.every(s => s.record_id === recordId)).toBe(true);
       expect(Array.isArray(res.body)).toBe(true);
-// если фильтрация работает — проверяем, иначе просто убеждаемся что массив не пустой
+      // если фильтрация работает — проверяем, иначе просто убеждаемся что массив не пустой
       if (res.body.length > 0) {
         console.log('Первая продажа:', res.body[0]);
       }

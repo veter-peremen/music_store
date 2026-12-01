@@ -26,7 +26,7 @@ const numeric = (field, refine = (schema) => schema) => {
       });
       return z.NEVER;
     }
-    
+
     // null = передан неправильный тип
     if (val === null) {
       ctx.addIssue({
@@ -35,10 +35,10 @@ const numeric = (field, refine = (schema) => schema) => {
       });
       return z.NEVER;
     }
-    
+
     // Приводим числовые строки
     const processed = toNumber(val);
-    
+
     // Если не число после приведения
     if (typeof processed !== 'number' || Number.isNaN(processed)) {
       ctx.addIssue({
@@ -47,10 +47,10 @@ const numeric = (field, refine = (schema) => schema) => {
       });
       return z.NEVER;
     }
-    
+
     return processed;
   });
-  
+
   return refine(baseSchema);
 };
 
@@ -76,7 +76,7 @@ const text = (field, max) =>
       });
       return z.NEVER;
     }
-    
+
     // null = передан неправильный тип
     if (val === null) {
       ctx.addIssue({
@@ -85,7 +85,7 @@ const text = (field, max) =>
       });
       return z.NEVER;
     }
-    
+
     if (typeof val !== 'string') {
       ctx.addIssue({
         code: 'custom',
@@ -93,7 +93,7 @@ const text = (field, max) =>
       });
       return z.NEVER;
     }
-    
+
     const trimmed = val.trim();
     if (trimmed.length === 0) {
       ctx.addIssue({
@@ -102,7 +102,7 @@ const text = (field, max) =>
       });
       return z.NEVER;
     }
-    
+
     if (trimmed.length > max) {
       ctx.addIssue({
         code: 'custom',
@@ -110,14 +110,14 @@ const text = (field, max) =>
       });
       return z.NEVER;
     }
-    
+
     return trimmed;
   });
 
 // ВАЖНО: эта строка должна быть здесь!
 const idParam = positiveInt('id');
 
-const genreCreate = z.object({ 
+const genreCreate = z.object({
   name: text('name', 120),
   comment: z.string().max(2000).optional().nullable(),
 });
@@ -172,7 +172,9 @@ const receiptCreate = z.object({ quantity: positiveInt('quantity') });
 const requiredString = (field) =>
   z.string({
     error: (issue) =>
-      issue.input === undefined ? `Поле «${field}» обязательно` : `Поле «${field}» должно быть строкой`,
+      issue.input === undefined
+        ? `Поле «${field}» обязательно`
+        : `Поле «${field}» должно быть строкой`,
   });
 
 const credentials = z.object({
