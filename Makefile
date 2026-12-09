@@ -1,4 +1,4 @@
-.PHONY: help setup deploy start stop restart status migrate rollback test test-coverage test-db-setup test-db-clean test-db-migrate test-db-rollback lint lint-fix format quality verify
+.PHONY: help setup deploy start stop restart status migrate rollback test test-coverage test-db-setup test-db-clean test-db-migrate test-db-rollback lint lint-fix format audit quality verify
 .DEFAULT_GOAL := help
 
 BACKUP_FILE ?= backup.sql
@@ -72,6 +72,7 @@ help:
 	@echo "lint 				- линт-тест кода"
 	@echo "lint-fix 			- линт-тест с исправлениями"
 	@echo "format				- проверка формата кода"
+	@echo "audit				- проверка уязвимостей зависимостей npm"
 	@echo "quality				- проверка качества"
 	@echo "verify				- полная проверка"
 
@@ -143,9 +144,13 @@ lint-fix:
 format:
 	npm run format:check
 
+audit:
+	npm audit
+
 quality:
 	npm run lint
 	npm run format:check
+	npm audit
 
 verify:
 	@mkdir -p $(RESULTS_DIR)
