@@ -1,18 +1,40 @@
 .PHONY: help setup deploy start stop restart status migrate rollback test test-coverage test-db-setup test-db-clean test-db-migrate test-db-rollback lint lint-fix format quality verify
 .DEFAULT_GOAL := help
 
-.PHONY: container-check container-up container-down container-migrate
+BACKUP_FILE ?= backup.sql
+RESTORE_PROJECT ?=
+export BACKUP_FILE RESTORE_PROJECT
+
+.PHONY: container-check container-up container-stop container-down container-restart container-status container-logs container-migrate container-backup container-restore
 container-check:
 	@bash scripts/container-check.sh
 
 container-up: container-check
 	docker compose up -d --build
 
+container-stop: container-check
+	docker compose stop
+
 container-down: container-check
 	docker compose down
 
+container-restart: container-check
+	docker compose restart
+
+container-status:
+	docker compose ps -a
+
+container-logs:
+	docker compose logs --tail=100
+
 container-migrate: container-check
 	docker compose run --rm --no-deps app ./node_modules/.bin/knex migrate:latest
+
+container-backup:
+	@bash scripts/container-backup.sh
+
+container-restore: container-check
+	@bash scripts/container-restore.sh
 
 
 TEST_DB_NAME ?= music_store_test
@@ -21,6 +43,18 @@ NODE_ENV_TEST = test
 RESULTS_DIR := test-res
 
 help:
+	@echo "Контейнеры:"
+	@echo "  container-check    - полная проверка в изолированном окружении"
+	@echo "  container-up       - сборка и запуск"
+	@echo "  container-stop     - остановка контейнеров"
+	@echo "  container-down     - удаление контейнеров без удаления тома"
+	@echo "  container-restart  - перезапуск"
+	@echo "  container-status   - состояние контейнеров"
+	@echo "  container-logs     - последние 100 строк журналов"
+	@echo "  container-migrate  - применение миграций"
+	@echo "  container-backup   - дамп БД (BACKUP_FILE=backup.sql)"
+	@echo "  container-restore  - восстановление в новый проект (RESTORE_PROJECT=имя BACKUP_FILE=файл)"
+	@echo ""
 	@echo "setup    			- первоначальная настройка проекта"
 	@echo "deploy      			- деплой последней версии main"
 	@echo "start      			- запуск"
@@ -38,7 +72,7 @@ help:
 	@echo "lint 				- линт-тест кода"
 	@echo "lint-fix 			- линт-тест с исправлениями"
 	@echo "format				- проверка формата кода"
-	@echp "quality				- проверка качества"
+	@echo "quality				- проверка качества"
 	@echo "verify				- полная проверка"
 
 setup:
