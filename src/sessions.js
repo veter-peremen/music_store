@@ -1,7 +1,6 @@
 const { randomBytes, createHash } = require('node:crypto');
 
 const db = require('./db');
-const config = require('./config');
 const { serializeCookie } = require('./utils/cookies');
 
 const COOKIE_NAME = 'session';
@@ -54,9 +53,8 @@ const sessionCookie = (token) =>
     //secure: config.env === 'production',
   });
 
-const clearedCookie = () =>
-  serializeCookie(COOKIE_NAME, '', { maxAge: 0, secure: false });
-  //serializeCookie(COOKIE_NAME, '', { maxAge: 0, secure: config.env === 'production' });
+const clearedCookie = () => serializeCookie(COOKIE_NAME, '', { maxAge: 0, secure: false });
+//serializeCookie(COOKIE_NAME, '', { maxAge: 0, secure: config.env === 'production' });
 
 module.exports = {
   COOKIE_NAME,
