@@ -4,6 +4,8 @@ const {
   recordCreate,
   genreCreate,
   idParam,
+  credentials,
+  userUpdate,
 } = require('../src/validation/schemas');
 
 /** Возвращает сообщение об ошибке для указанного поля. */
@@ -32,6 +34,21 @@ describe('Различение «поле не передано» и «пере�
   it('null тоже не превращается в загадочный nan', () => {
     expect(messageFor(saleCreate, { record_id: null, quantity: 1 }, 'record_id')).toBe(
       'Поле «record_id» должно быть числом',
+    );
+  });
+});
+
+describe('Ошибки учётной записи', () => {
+  it.each(['login', 'password'])('различает пропуск и неверный тип поля %s', (field) => {
+    expect(messageFor(credentials, {}, field)).toBe(`Поле «${field}» обязательно`);
+    expect(messageFor(credentials, { [field]: null }, field)).toBe(
+      `Поле «${field}» должно быть строкой`,
+    );
+  });
+
+  it('перечисляет допустимые роли', () => {
+    expect(messageFor(userUpdate, { role: 'admin' }, 'role')).toBe(
+      'Роль должна быть одной из: superadmin, staff, viewer',
     );
   });
 });

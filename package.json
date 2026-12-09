@@ -7,7 +7,13 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test": "jest --runInBand",
+    "test": "NODE_ENV=test DB_NAME=music_store_test jest --runInBand --forceExit --ci --colors=false",
+    "test:coverage": "NODE_ENV=test DB_NAME=music_store_test jest --coverage --runInBand --forceExit",
+    "test:watch": "NODE_ENV=test DB_NAME=music_store_test jest --watch",
+    "db:test:create": "createdb -U ozzy -h 192.168.57.101 music_store_test",
+    "db:test:migrate": "NODE_ENV=test DB_NAME=music_store_test knex migrate:latest",
+    "db:test:migrate:rollback": "NODE_ENV=test DB_NAME=music_store_test knex migrate:rollback",
+    "db:test:clean": "NODE_ENV=test DB_NAME=music_store_test node scripts/clean-test-db.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -18,10 +24,10 @@
   },
   "dependencies": {
     "dotenv": "^16.4.5",
-    "express": "^4.19.2",
+    "express": "^4.22.3",
     "knex": "^3.1.0",
     "pg": "^8.12.0",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.0",
