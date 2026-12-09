@@ -1,0 +1,12 @@
+*
+!package.json
+!package-lock.json
+!knexfile.js
+!src/
+!src/**
+!public/
+!public/**
+!migrations/
+!migrations/**
+!seeds/
+!seeds/**

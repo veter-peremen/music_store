@@ -1,4 +1,18 @@
 .PHONY: help setup deploy start stop restart status migrate rollback test test-coverage test-db-setup test-db-clean test-db-migrate test-db-rollback lint lint-fix format quality verify
+.DEFAULT_GOAL := help
+
+.PHONY: container-check container-up container-down container-migrate
+container-check:
+	@bash scripts/container-check.sh
+
+container-up: container-check
+	docker compose up -d --build
+
+container-down: container-check
+	docker compose down
+
+container-migrate: container-check
+	docker compose run --rm --no-deps app ./node_modules/.bin/knex migrate:latest
 
 
 TEST_DB_NAME ?= music_store_test
