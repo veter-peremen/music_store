@@ -27,7 +27,7 @@ c config --format json | python3 scripts/container-policy.py
 c up -d --build --wait --wait-timeout 180
 address=$(c port app 3000)
 test -n "$address" || { echo 'Application port is not published' >&2; exit 1; }
-python3 -c 'import sys, urllib.request; urllib.request.urlopen("http://" + sys.argv[1] + "/health/ready", timeout=5).read()' "$address"
+python3 -c 'import sys, urllib.request; urllib.request.build_opener(urllib.request.ProxyHandler({})).open("http://" + sys.argv[1] + "/health/ready", timeout=5).read()' "$address"
 uid=$(c exec -T app id -u)
 test "$uid" != 0 || { echo 'Application runs as root' >&2; exit 1; }
 c run --rm --no-deps app ./node_modules/.bin/knex migrate:latest

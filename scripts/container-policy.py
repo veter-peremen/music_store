@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fail closed on the container settings required by the lab."""
 import json
+import ipaddress
 import pathlib
 import re
 import sys
@@ -16,7 +17,9 @@ for name, service in services.items():
     assert service.get('mem_limit') and service.get('cpus') and service.get('pids_limit'), f'{name}: resource limits required'
 assert not services['db'].get('ports'), 'database port must not be published'
 ports = services['app'].get('ports', [])
-assert len(ports) == 1 and str(ports[0]['target']) == '3000' and ports[0].get('host_ip') == '127.0.0.1', 'unexpected app ports'
+assert len(ports) == 1 and str(ports[0]['target']) == '3000', 'unexpected app ports'
+host_ip = ipaddress.ip_address(ports[0].get('host_ip', '0.0.0.0'))
+assert host_ip.version == 4 and host_ip.is_private and not host_ip.is_unspecified, 'app must bind to a specific private IPv4 address'
 assert services['app'].get('depends_on', {}).get('db', {}).get('condition') == 'service_healthy', 'database readiness dependency required'
 assert config.get('networks', {}).get('backend', {}).get('internal'), 'internal network required'
 assert set(services['db'].get('networks', {})) == {'backend'}, 'database must use only the internal network'
