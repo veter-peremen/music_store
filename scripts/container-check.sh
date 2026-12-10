@@ -12,7 +12,7 @@ suffix=$(printf '%s' "$suffix" | tr '[:upper:]_' '[:lower:]-' | tr -cd 'a-z0-9-'
 project="lab4check-$suffix"
 restore_project="lab4restore-$suffix"
 tmp=$(mktemp -d)
-export DB_USER=labcheck DB_NAME=labcheck DB_PASSWORD="labcheck-$suffix" APP_PORT=0 APP_IMAGE="music-store-check:$suffix"
+export DB_USER=labcheck DB_NAME=labcheck DB_PASSWORD="labcheck-$suffix" APP_DB_HOST=db APP_PORT=0 APP_IMAGE="music-store-check:$suffix"
 c() { docker compose -p "$project" "$@"; }
 r() { docker compose -p "$restore_project" "$@"; }
 cleanup() {
