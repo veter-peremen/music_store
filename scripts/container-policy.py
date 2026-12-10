@@ -19,6 +19,7 @@ ports = services['app'].get('ports', [])
 assert len(ports) == 1 and str(ports[0]['target']) == '3000' and ports[0].get('host_ip') == '127.0.0.1', 'unexpected app ports'
 assert services['app'].get('depends_on', {}).get('db', {}).get('condition') == 'service_healthy', 'database readiness dependency required'
 assert config.get('networks', {}).get('backend', {}).get('internal'), 'internal network required'
+assert set(services['db'].get('networks', {})) == {'backend'}, 'database must use only the internal network'
 assert services['db'].get('volumes'), 'database volume required'
 assert '@sha256:' in services['db']['image'], 'database image digest required'
 dockerfile = pathlib.Path('Dockerfile').read_text()
